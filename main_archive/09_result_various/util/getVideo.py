@@ -32,6 +32,10 @@ def process_video_data(data):
 
 def fetch_shorts_data(video_id, json_path, save = False):
     # json_path = f'C:/Users/vml_sub/Documents/Minsun2024/highlight/json/{video_id}.json'
+    if save:
+        with open(json_path, "r") as json_file:
+            return json.load(json_file)
+
     api_key = os.environ["YOUTUBE_API_KEY"]
     url = f"https://www.googleapis.com/youtube/v3/videos?part=contentDetails&id={video_id}&key={api_key}"
     # print(url)
@@ -77,11 +81,14 @@ def pair_user_params(pkl_path,json_root):
         data = file.read()
     data = ast.literal_eval(data)
 
+    shorts_cache_dir = os.path.join(json_root, "shorts")
+    os.makedirs(shorts_cache_dir, exist_ok=True)
+
     lst = []
     for short, video in data:
         video_id = video.split("v=")[-1]
         short_id = short.split("v=")[-1]
-        json_path = f'{json_root}/{video_id}.json'
+        json_path = os.path.join(shorts_cache_dir, f"{short_id}.json")
         data = fetch_shorts_data(short_id, json_path, save = os.path.exists(json_path))
         duration = data['items'][0]['contentDetails']['duration']
         duration_parsed = isodate.parse_duration(duration)
